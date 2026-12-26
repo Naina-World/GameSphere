@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+:root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #fff; background: #0A0C11; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+
+
+/* Day 9: prevent dashboard tables and controls from forcing page overflow. */
+html, body, #root { width: 100%; min-width: 320px; overflow-x: hidden; }
+img, svg { max-width: 100%; }
+@media (max-width: 640px) {
+  body { font-size: 14px; }
+  button, input, select { min-height: 40px; }
+  input, select { min-width: 0; max-width: 100%; }
+  table { white-space: normal; }
+}
