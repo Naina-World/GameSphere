@@ -123,7 +123,12 @@ const AppLayout = () => {
 
             {/* Mobile top bar */}
             <header className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-[#E3E8F5] bg-white px-4 dark:border-[#232938] dark:bg-[#0D1017] lg:hidden">
-                <span className="mr-auto text-lg font-semibold tracking-tight">Game Sphere</span>
+                <NavLink to="/home" aria-label="Game Sphere home" className={`mr-auto flex min-w-0 items-center gap-2 rounded-lg ${focusRing}`}>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#025BF8] to-[#8A11FD] text-white">
+                        <Gamepad2 size={18} aria-hidden="true" />
+                    </span>
+                    <span className="truncate text-lg font-semibold tracking-tight">Game Sphere</span>
+                </NavLink>
                 {["/home", "/profile", `/profile/${user.username}`].includes(pathname) && (
                     <button type="button" aria-label="Create post" onClick={() => navigate("/home", { state: { compose: true } })} className={`rounded-lg p-2 ${focusRing}`}>
                         <Plus size={22} aria-hidden="true" />

@@ -123,6 +123,9 @@ const Thread = ({ chat }) => {
             )}
 
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4" aria-live="polite">
+                <p className={`text-center text-[11px] ${mutedText}`}>
+                    Messages are encrypted when stored. <Link to="/terms#security" className="underline">How this works</Link>
+                </p>
                 {hasMore && <button type="button" onClick={older} className={`${chipButton} mx-auto flex`}>Older messages</button>}
                 {messages.map((m, i) => {
                     const mine = m.senderId === user.id;

@@ -1,5 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import LandingPage from "./pages/LandingPage";
+import TermsPage from "./pages/TermsPage";
+import GuidelinesPage from "./pages/GuidelinesPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
@@ -25,6 +27,8 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/terms" element={<TermsPage />} />
+      <Route path="/community-guidelines" element={<GuidelinesPage />} />
 
       {/* Open to everyone, so an emailed reset link works even when signed in */}
       <Route path="/reset-password/:token" element={<ResetPasswordPage />} />

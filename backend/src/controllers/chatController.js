@@ -5,6 +5,7 @@ import ApiError from "../utils/ApiError.js";
 import { wrap, isId, text } from "../utils/http.js";
 import { pagination, pageResult } from "../utils/pagination.js";
 import { emitTo, isOnline } from "../socket.js";
+import { encryptText, decryptText } from "../utils/messageCrypto.js";
 
 const PEOPLE = "name username avatar";
 const person = (u) => ({ id: u._id, name: u.name, username: u.username, avatar: u.avatar, online: isOnline(u._id) });
@@ -17,14 +18,14 @@ const toChat = (c, me) => {
     name: c.type === "group" ? c.name : others[0]?.name || "Deleted user",
     members: c.members.map(person),
     other: c.type === "direct" && others[0] ? person(others[0]) : null,
-    lastMessage: c.lastMessage?.at ? { text: c.lastMessage.text, at: c.lastMessage.at } : null,
+    lastMessage: c.lastMessage?.at ? { text: decryptText(c.lastMessage.text, c._id), at: c.lastMessage.at } : null,
     unread: c.unread?.get(String(me)) || 0,
   };
 };
 const toMessage = (m) => ({
   id: m._id,
   conversationId: m.conversation,
-  text: m.text,
+  text: decryptText(m.text, m.conversation),
   senderId: m.sender?._id,
   senderName: m.sender?.name || "Deleted user",
   createdAt: m.createdAt,
@@ -83,13 +84,14 @@ export const listMessages = wrap(async (req, res) => {
 
 export const sendMessage = wrap(async (req, res) => {
   const chat = await findChat(req.params.id, req.user._id);
+  if (chat.type === "direct" && chat.members.length < 2) throw new ApiError(400, "This account has been deleted");
   const body = text(req.body?.text, "Message", 1000, 1);
-  const message = await Message.create({ conversation: chat._id, sender: req.user._id, text: body });
+  const message = await Message.create({ conversation: chat._id, sender: req.user._id, text: encryptText(body, chat._id) });
   const inc = {};
   for (const member of chat.members) if (String(member) !== String(req.user._id)) inc[`unread.${member}`] = 1;
   await Conversation.updateOne(
     { _id: chat._id },
-    { lastMessage: { text: body.slice(0, 80), sender: req.user._id, at: message.createdAt }, $inc: inc }
+    { lastMessage: { text: encryptText(body.slice(0, 80), chat._id), sender: req.user._id, at: message.createdAt }, $inc: inc }
   );
   await message.populate("sender", "name");
   const payload = toMessage(message);

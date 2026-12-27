@@ -5,7 +5,7 @@ const schema = new mongoose.Schema(
   {
     conversation: { type: ObjectId, ref: "Conversation", required: true },
     sender: { type: ObjectId, ref: "User", required: true },
-    text: { type: String, required: true, trim: true, maxlength: 1000 },
+    text: { type: String, required: true }, // encrypted; length is checked in chatController
   },
   { timestamps: true }
 );

@@ -45,6 +45,9 @@ export const unfollowUser = async (id) => {
     return res.data;
 };
 
+// DELETE /api/users/me  (needs the password)
+export const deleteAccount = async (password) => (await api.delete("/api/users/me", { data: { password } })).data;
+
 export const getSuggestions = async () => (await api.get("/api/users/suggestions")).data;
 export const getConnections = async (id, type, page) => (await api.get(`/api/users/${id}/${type}`, { params: { page } })).data; // type: followers | following
 export const getFollowRequests = async () => (await api.get("/api/users/requests")).data;

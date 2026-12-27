@@ -1,5 +1,7 @@
 import express from "express";
 import protect from "../middleware/authMiddleware.js";
+import { writeLimiter } from "../middleware/rateLimit.js";
+import { deleteMyAccount } from "../controllers/accountController.js";
 import { handleAvatarUpload } from "../middleware/uploadMiddleware.js";
 import {
   getUser,
@@ -16,6 +18,8 @@ import {
 } from "../controllers/userController.js";
 
 const router = express.Router();
+
+router.delete("/me", protect, writeLimiter, deleteMyAccount);
 
 router.get("/", protect, searchPlayers);
 router.get("/suggestions", protect, suggestPlayers); // must stay above "/:id"

@@ -1,8 +1,11 @@
+import { Link } from "react-router-dom";
+
 // Replace the "#" links with real routes when those pages exist
 const footerLinks = [
     { label: "About", href: "#" },
-    { label: "Community guidelines", href: "#" },
-    { label: "Privacy", href: "#" },
+    { label: "Community guidelines", href: "/community-guidelines" },
+    { label: "Terms", href: "/terms" },
+    { label: "Privacy", href: "/terms#privacy" },
     { label: "Contact", href: "#" },
 ];
 
@@ -18,13 +21,13 @@ const Footer = () => {
                 </p>
                 <nav aria-label="Footer" className="flex flex-wrap gap-x-2">
                     {footerLinks.map((link) => (
-                        <a
+                        <Link
                             key={link.label}
-                            href={link.href}
+                            to={link.href}
                             className="flex h-11 items-center rounded-lg px-3 text-sm text-black/75 transition hover:text-[#025BF8] dark:text-white/75 dark:hover:text-[#8FB4FF]"
                         >
                             {link.label}
-                        </a>
+                        </Link>
                     ))}
                 </nav>
             </div>

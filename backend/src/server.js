@@ -4,11 +4,14 @@ import http from "http";
 import app from "./app.js";
 import connectDB from "./config/db.js";
 import { initSocket } from "./socket.js";
+import { checkMessageKey } from "./utils/messageCrypto.js";
 
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
+    checkMessageKey(); // stop now rather than fail on the first message
+
     // Connect to MongoDB
     await connectDB();
 

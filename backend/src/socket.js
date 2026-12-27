@@ -13,6 +13,9 @@ export const emitTo = (userIds, event, payload) => {
   for (const id of userIds) io?.to(room(id)).emit(event, payload);
 };
 
+// Closes every open tab of a deleted account
+export const disconnectUser = (id) => io?.in(room(id)).disconnectSockets(true);
+
 const readCookie = (header = "", name) => {
   const part = header.split(";").map((p) => p.trim()).find((p) => p.startsWith(`${name}=`));
   return part ? decodeURIComponent(part.slice(name.length + 1)) : null;

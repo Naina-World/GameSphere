@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import DeleteAccount from "../components/settings/DeleteAccount";
 import { Camera, Save, UserRound, ShieldCheck } from "lucide-react";
 import SecurityTab from "../components/settings/SecurityTab";
 import AvatarCropper from "../components/settings/AvatarCropper";
@@ -136,7 +138,12 @@ const SettingsPage = () => {
 
             {cropFile && <AvatarCropper file={cropFile} onCancel={() => setCropFile(null)} onSave={handleCropped} />}
 
-            {tab === "security" && <SecurityTab />}
+            {tab === "security" && (
+                <div className="space-y-6">
+                    <SecurityTab />
+                    {user?.role !== "admin" && <DeleteAccount />}
+                </div>
+            )}
 
             {tab === "account" && (
             <section className={`${cardClass} p-5 sm:p-6`}>
@@ -253,6 +260,12 @@ const SettingsPage = () => {
                 </form>
             </section>
             )}
+
+            <p className={`text-xs ${mutedText}`}>
+                <Link to="/terms" className="underline">Terms and privacy</Link>
+                {" · "}
+                <Link to="/community-guidelines" className="underline">Community guidelines</Link>
+            </p>
         </div>
     );
 };
