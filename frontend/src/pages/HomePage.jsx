@@ -14,7 +14,7 @@ import { createSquad, listEvents } from "../services/squadEventService";
 import { getGames } from "../services/gameService";
 import { followUser, unfollowUser, getSuggestions } from "../services/userService";
 
-const RightRail = ({ newPost }) => {
+const RightRail = ({ newPost, open }) => {
     const [followed, setFollowed] = useState({}); // id -> "Following" | "Requested"
     const [suggestions, setSuggestions] = useState([]);
     const [trending, setTrending] = useState([]);
@@ -55,7 +55,7 @@ const RightRail = ({ newPost }) => {
     }, [newPost]);
 
     return (
-        <aside className="hidden w-72 shrink-0 space-y-4 xl:block">
+        <aside className={`${open ? "block" : "hidden"} w-full shrink-0 space-y-4 xl:block xl:w-72`}>
             <section className={`${cardClass} p-4`}>
                 <h2 className="text-sm font-semibold">Trending now</h2>
                 <ul className="mt-3 space-y-3">
@@ -121,6 +121,7 @@ const HomePage = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
     const [tab, setTab] = useState("foryou");
+    const [discover, setDiscover] = useState(false); // right rail on screens below xl
     const [text, setText] = useState("");
     const [image, setImage] = useState(null);
     const [game, setGame] = useState("");
@@ -174,6 +175,7 @@ const HomePage = () => {
             const res = await createPost(form);
             setNewPost(res.post);
             setTab("foryou");
+            setDiscover(false);
             setText("");
             setGame("");
             clearImage();
@@ -193,7 +195,7 @@ const HomePage = () => {
     ];
 
     return (
-        <div className="mx-auto flex max-w-6xl gap-6 px-4 py-6 lg:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 lg:px-6 xl:flex-row">
             <div className="min-w-0 flex-1 space-y-4">
                 {/* Header */}
                 <div className="flex flex-wrap items-center gap-3">
@@ -316,16 +318,16 @@ const HomePage = () => {
                 )}
 
                 {/* Feed tabs */}
-                <div role="tablist" aria-label="Feed" className="flex gap-2">
+                <div role="tablist" aria-label="Feed" className="flex flex-wrap gap-2">
                     {tabs.map(({ key, label }) => (
                         <button
                             key={key}
                             type="button"
                             role="tab"
-                            aria-selected={tab === key}
-                            onClick={() => setTab(key)}
+                            aria-selected={!discover && tab === key}
+                            onClick={() => { setTab(key); setDiscover(false); }}
                             className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${focusRing} ${
-                                tab === key
+                                !discover && tab === key
                                     ? "border-transparent bg-[#0B1020] text-white dark:bg-white dark:text-[#0A0C11]"
                                     : "border-[#E3E8F5] text-[#5B647C] hover:bg-white dark:border-[#232938] dark:text-[#9AA3BA] dark:hover:bg-white/5"
                             }`}
@@ -333,13 +335,28 @@ const HomePage = () => {
                             {label}
                         </button>
                     ))}
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={discover}
+                        onClick={() => setDiscover(true)}
+                        className={`rounded-full border px-4 py-1.5 text-sm font-medium transition xl:hidden ${focusRing} ${
+                            discover
+                                ? "border-transparent bg-[#0B1020] text-white dark:bg-white dark:text-[#0A0C11]"
+                                : "border-[#E3E8F5] text-[#5B647C] hover:bg-white dark:border-[#232938] dark:text-[#9AA3BA] dark:hover:bg-white/5"
+                        }`}
+                    >
+                        Discover
+                    </button>
                 </div>
 
                 {/* Feed */}
-                <PostList key={tab} fetchPage={fetchPage} newPost={tab === "foryou" ? newPost : null} />
+                <div className={discover ? "hidden xl:block" : ""}>
+                    <PostList key={tab} fetchPage={fetchPage} newPost={tab === "foryou" ? newPost : null} />
+                </div>
             </div>
 
-            <RightRail newPost={newPost} />
+            <RightRail newPost={newPost} open={discover} />
         </div>
     );
 };
