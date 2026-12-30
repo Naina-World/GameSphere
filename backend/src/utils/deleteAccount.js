@@ -2,6 +2,7 @@ import User from "../models/User.js";
 import Post from "../models/Post.js";
 import Comment from "../models/Comment.js";
 import Story from "../models/Story.js";
+import Reel from "../models/Reel.js";
 import SquadPost from "../models/SquadPost.js";
 import Event from "../models/Event.js";
 import Community from "../models/Community.js";
@@ -36,14 +37,15 @@ const releaseCommunities = async (userId) => {
 // Every step can safely run again. The user record goes last, so a failed attempt can be retried.
 const deleteAccount = async (user) => {
   const id = user._id;
-  const [posts, stories] = await Promise.all([
+  const [posts, stories, reels] = await Promise.all([
     Post.find({ author: id }).select("image"),
     Story.find({ author: id }).select("image"),
+    Reel.find({ author: id }).select("video"),
   ]);
   const postIds = posts.map((p) => p._id);
 
   // Uploaded files
-  for (const url of [user.avatar, user.coverImage, ...posts.map((p) => p.image), ...stories.map((s) => s.image)]) {
+  for (const url of [user.avatar, user.coverImage, ...posts.map((p) => p.image), ...stories.map((s) => s.image), ...reels.map((r) => r.video)]) {
     if (url) await removeUpload(url);
   }
 
@@ -57,6 +59,8 @@ const deleteAccount = async (user) => {
   // Posts, stories, likes, votes and saves
   await Post.deleteMany({ author: id });
   await Story.deleteMany({ author: id });
+  await Story.updateMany({ viewers: id }, { $pull: { viewers: id } }, noTouch);
+  await Reel.deleteMany({ author: id });
   await Post.updateMany({ likes: id }, { $pull: { likes: id } }, noTouch);
   await Post.updateMany({ "poll.options.votes": id }, { $pull: { "poll.options.$[].votes": id } }, noTouch);
   await User.updateMany({ savedPosts: { $in: postIds } }, { $pull: { savedPosts: { $in: postIds } } });

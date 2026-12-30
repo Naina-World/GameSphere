@@ -17,6 +17,7 @@ import EventsPage from "./pages/EventsPage";
 import MessagesPage from "./pages/MessagesPage";
 import { ChatProvider } from "./context/ChatContext";
 import SavedPage from "./pages/SavedPage";
+import ReelsPage from "./pages/ReelsPage";
 import ExplorePage from "./pages/ExplorePage";
 import NotificationsPage from "./pages/NotificationsPage";
 import SettingsPage from "./pages/SettingsPage";
@@ -55,6 +56,7 @@ function App() {
           <Route path="/messages" element={<MessagesPage />} />
           <Route path="/messages/:id" element={<MessagesPage />} />
           <Route path="/saved" element={<SavedPage />} />
+          <Route path="/reels" element={<ReelsPage />} />
           <Route path="/explore" element={<ExplorePage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           {/* Account settings */}

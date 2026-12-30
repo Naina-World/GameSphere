@@ -6,7 +6,7 @@ import { cardClass, mutedText, chipButton } from "../appStyles";
 import { errorText } from "../../services/postService";
 
 // fetchPage(page) must resolve to { players, hasMore } and be stable (useCallback)
-const UserListModal = ({ title, fetchPage, onClose }) => {
+const UserListModal = ({ title, fetchPage, onClose, inline }) => {
     const [players, setPlayers] = useState([]);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(false);
@@ -28,8 +28,8 @@ const UserListModal = ({ title, fetchPage, onClose }) => {
     }, [fetchPage, page]);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
-            <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className={`${cardClass} max-h-[70vh] w-full max-w-sm space-y-3 overflow-y-auto p-4`}>
+        <div className={inline ? "flex w-full justify-center" : "fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"} onClick={inline ? undefined : onClose}>
+            <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className={`${cardClass} ${inline ? "max-h-[30vh] text-[#0B1020] dark:text-white" : "max-h-[70vh]"} w-full max-w-sm space-y-3 overflow-y-auto p-4`}>
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold">{title}</h2>
                     <button type="button" aria-label="Close" onClick={onClose} className={chipButton}><X size={15} /></button>

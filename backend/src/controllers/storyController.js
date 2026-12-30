@@ -43,6 +43,27 @@ export const createStory = wrap(async (req, res) => {
   res.status(201).json({ success: true });
 });
 
+// Counts each player once. Your own views are not counted.
+export const viewStory = wrap(async (req, res) => {
+  if (!isId(req.params.id)) throw new ApiError(404, "Story not found");
+  await Story.updateOne(
+    { _id: req.params.id, author: { $in: req.user.following, $ne: req.user._id }, expiresAt: { $gt: new Date() } },
+    { $addToSet: { viewers: req.user._id } },
+    { timestamps: false }
+  );
+  res.json({ success: true });
+});
+
+// Only the author can see who viewed
+export const listViewers = wrap(async (req, res) => {
+  const story = isId(req.params.id) && (await Story.findOne({ _id: req.params.id, author: req.user._id }).populate("viewers", "name username avatar"));
+  if (!story) throw new ApiError(404, "Story not found");
+  const { page, limit, skip } = pagination(req.query, { limit: 20, maxLimit: 50 });
+  const all = [...story.viewers].reverse(); // newest first
+  const players = all.slice(skip, skip + limit).map((u) => ({ id: u._id, name: u.name, username: u.username, avatar: u.avatar }));
+  res.json({ success: true, players, total: all.length, hasMore: page * limit < all.length });
+});
+
 export const deleteStory = wrap(async (req, res) => {
   const story = isId(req.params.id) && (await Story.findById(req.params.id));
   if (!story) throw new ApiError(404, "Story not found");

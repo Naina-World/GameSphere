@@ -16,6 +16,7 @@ import errorMiddleware from "./middleware/errorMiddleware.js";
 import path from "path";
 import notificationRoutes from "./routes/notificationRoutes.js";
 import storyRoutes from "./routes/storyRoutes.js";
+import reelRoutes from "./routes/reelRoutes.js";
 import exploreRoutes from "./routes/exploreRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
@@ -69,6 +70,7 @@ app.use("/api/games", gameRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/stories", storyRoutes);
+app.use("/api/reels", reelRoutes);
 app.use("/api/explore", exploreRoutes);
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 

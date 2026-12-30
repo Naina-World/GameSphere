@@ -16,6 +16,7 @@ import {
     Menu,
     X,
     Plus,
+    Clapperboard,
 } from "lucide-react";
 import Avatar from "../common/Avatar";
 import { useChat } from "../../context/ChatContext";
@@ -39,6 +40,7 @@ const AppLayout = () => {
     const navItems = [
         { key: "home", label: "Home", to: "/home", icon: House },
         { key: "explore", label: "Explore", to: "/explore", icon: Compass },
+        { key: "reels", label: "Reels", to: "/reels", icon: Clapperboard },
         { key: "communities", label: "Communities", to: "/communities", icon: Users },
         { key: "games", label: "Games", to: "/games", icon: Gamepad2 },
         { key: "squad", label: "Find Squad", to: "/squad", icon: Crosshair },

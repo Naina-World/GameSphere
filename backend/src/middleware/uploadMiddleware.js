@@ -12,6 +12,8 @@ const AVATAR_EXTENSIONS = { ...EXTENSIONS, "image/gif": ".gif", "image/avif": ".
 
 const STORY_TYPES = { ...EXTENSIONS, "video/mp4": ".mp4", "video/webm": ".webm" };
 
+const REEL_TYPES = { "video/mp4": ".mp4", "video/webm": ".webm" };
+
 // Cloudinary's free plan accepts images up to 10 MB (videos up to 100 MB)
 const MAX_CLOUD_IMAGE = 10 * 1024 * 1024;
 
@@ -68,3 +70,4 @@ const imageUpload = (folder, field, maxMb, types = EXTENSIONS) => {
 export const handleAvatarUpload = imageUpload("avatars", "avatar", 10, AVATAR_EXTENSIONS);
 export const handlePostImage = imageUpload("posts", "image", 5);
 export const handleStoryImage = imageUpload("stories", "image", 20, STORY_TYPES);
+export const handleReelVideo = imageUpload("reels", "video", 20, REEL_TYPES);

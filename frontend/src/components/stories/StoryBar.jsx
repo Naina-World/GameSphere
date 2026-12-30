@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Plus, Trash2, X } from "lucide-react";
+import { Eye, Plus, Trash2, X } from "lucide-react";
 import Avatar from "../common/Avatar";
+import UserListModal from "../common/UserListModal";
 import { chipButton, mutedText } from "../appStyles";
 import { useAuth } from "../../context/AuthContext";
 import { assetUrl } from "../../services/userService";
 import { errorText } from "../../services/postService";
-import { listStories, createStory, deleteStory } from "../../services/day7Service";
+import { listStories, createStory, deleteStory, viewStory, getStoryViewers } from "../../services/day7Service";
 
 // The white line: fills over 6 seconds for images, or follows the video (progress 0 to 1)
-const ImageProgress = () => {
+const ImageProgress = ({ paused }) => {
     const ref = useRef(null);
     useEffect(() => {
         const animation = ref.current.animate([{ width: "0%" }, { width: "100%" }], { duration: 6000, fill: "forwards" });
+        if (paused) animation.pause();
         return () => animation.cancel();
-    }, []);
+    }, [paused]);
     return <span ref={ref} className="block h-full bg-white" />;
 };
 
@@ -24,6 +26,10 @@ const StoryBar = () => {
     const [busy, setBusy] = useState(false);
     const [videoProgress, setVideoProgress] = useState(0);
     const [error, setError] = useState("");
+    const [viewersOf, setViewersOf] = useState(null); // story id
+    const videoRef = useRef(null);
+    const paused = Boolean(viewersOf);
+    const fetchViewers = useCallback((page) => getStoryViewers(viewersOf, page), [viewersOf]);
 
     const load = useCallback(() => listStories().then((res) => setStories(res.stories)).catch((e) => setError(errorText(e))), []);
     useEffect(() => {
@@ -42,12 +48,26 @@ const StoryBar = () => {
     const isVideo = story?.isVideo;
     const count = open?.length;
     useEffect(() => {
-        if (!storyId || isVideo) return;
+        if (!storyId || isVideo || paused) return;
         const timer = setTimeout(() => setView((v) => (v && v.index + 1 < count ? { ...v, index: v.index + 1 } : null)), 6000);
         return () => clearTimeout(timer);
-    }, [storyId, isVideo, count]);
+    }, [storyId, isVideo, count, paused]);
+
+    // The video waits while the viewer list is open
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video) return;
+        if (paused) video.pause();
+        else video.play().catch(() => {});
+    }, [paused, storyId]);
 
     useEffect(() => setVideoProgress(0), [storyId]);
+
+    // Record a view when someone else's story is on screen
+    const isMine = story?.author.id === user.id;
+    useEffect(() => {
+        if (storyId && !isMine) viewStory(storyId).catch(() => {});
+    }, [storyId, isMine]);
 
     const add = async (e) => {
         const file = e.target.files[0];
@@ -111,22 +131,24 @@ const StoryBar = () => {
                                 {i < view.index && <span className="block h-full bg-white" />}
                                 {i === view.index && (item.isVideo
                                     ? <span className="block h-full bg-white" style={{ width: `${videoProgress * 100}%` }} />
-                                    : <ImageProgress key={item.id} />)}
+                                    : <ImageProgress key={item.id} paused={paused} />)}
                             </span>
                         ))}
                     </div>
                     <p className="text-sm font-semibold">{story.author.name} · {view.index + 1}/{open.length}</p>
                     {story.isVideo ? (
-                        <video key={story.id} src={assetUrl(story.image)} autoPlay playsInline controls onEnded={next} onTimeUpdate={(e) => setVideoProgress(e.target.currentTime / e.target.duration)} className="max-h-[75vh] min-h-0 max-w-full rounded-xl" />
+                        <video ref={videoRef} key={story.id} src={assetUrl(story.image)} autoPlay playsInline controls onEnded={next} onTimeUpdate={(e) => setVideoProgress(e.target.currentTime / e.target.duration)} className={`${paused ? "max-h-[40vh]" : "max-h-[75vh]"} min-h-0 max-w-full rounded-xl`} />
                     ) : (
                         <button type="button" onClick={next} aria-label="Next story" className="min-h-0">
-                            <img src={assetUrl(story.image)} alt="" className="max-h-[75vh] max-w-full rounded-xl" />
+                            <img src={assetUrl(story.image)} alt="" className={`${paused ? "max-h-[40vh]" : "max-h-[75vh]"} max-w-full rounded-xl`} />
                         </button>
                     )}
                     <div className="flex gap-2">
+                        {isMine && <button type="button" onClick={() => setViewersOf(story.id)} className={chipButton}><Eye size={16} /> Viewers</button>}
                         {story.canDelete && <button type="button" onClick={remove} aria-label="Delete story" className={chipButton}><Trash2 size={16} /></button>}
                         <button type="button" onClick={() => setView(null)} aria-label="Close" className={chipButton}><X size={16} /></button>
                     </div>
+                    {viewersOf && <UserListModal inline title="Viewed by" fetchPage={fetchViewers} onClose={() => setViewersOf(null)} />}
                 </div>
             )}
         </div>
