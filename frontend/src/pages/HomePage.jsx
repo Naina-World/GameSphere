@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Crosshair, ImagePlus, ListChecks, Plus, Search, X } from "lucide-react";
+import { Clapperboard, Crosshair, ImagePlus, ListChecks, Plus, Search, X } from "lucide-react";
 import Avatar from "../components/common/Avatar";
 import CreateForm from "../components/common/CreateForm";
 import squadFields from "../components/squads/squadFields";
@@ -10,6 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import { cardClass, mutedText, chipButton, accentButton } from "../components/appStyles";
 import { focusRing, inputClass } from "../components/auth/authStyles";
 import { createPost, errorText, getFeed } from "../services/postService";
+import { createReel } from "../services/reelService";
 import { createSquad, listEvents } from "../services/squadEventService";
 import { getGames } from "../services/gameService";
 import { followUser, unfollowUser, getSuggestions } from "../services/userService";
@@ -55,7 +56,7 @@ const RightRail = ({ newPost, open }) => {
     }, [newPost]);
 
     return (
-        <aside className={`${open ? "block" : "hidden"} w-full shrink-0 space-y-4 xl:block xl:w-72`}>
+        <aside className={`${open ? "block" : "hidden"} w-full shrink-0 space-y-4 xl:sticky xl:top-6 xl:block xl:w-72 xl:self-start`}>
             <section className={`${cardClass} p-4`}>
                 <h2 className="text-sm font-semibold">Trending now</h2>
                 <ul className="mt-3 space-y-3">
@@ -134,6 +135,8 @@ const HomePage = () => {
     const [lfgPosted, setLfgPosted] = useState(false);
     const [composing, setComposing] = useState(false);
     const fileRef = useRef(null);
+    const [video, setVideo] = useState(null); // a chosen video turns the post into a reel
+    const videoRef = useRef(null);
     const fetchPage = useCallback((page) => getFeed(tab, page), [tab]);
 
     // The ＋ button in the top bar (Home or your profile) opens the post popup
@@ -160,9 +163,46 @@ const HomePage = () => {
         if (fileRef.current) fileRef.current.value = "";
     };
 
+    const clearVideo = () => {
+        setVideo(null);
+        if (videoRef.current) videoRef.current.value = "";
+    };
+
+    const chooseReel = (file) => {
+        if (!file) return;
+        setVideo(file);
+        setError("");
+        clearImage();
+        setPoll(null);
+        setGame("");
+        setLfg(false);
+    };
+
+    const postReel = async () => {
+        if (video.size > 20 * 1024 * 1024) return setError("Video must be 20 MB or smaller");
+        if (text.trim().length > 200) return setError("Reel caption must be 200 characters or less");
+        const form = new FormData();
+        form.append("caption", text);
+        form.append("video", video);
+        setPosting(true);
+        setError("");
+        try {
+            await createReel(form);
+            setText("");
+            clearVideo();
+            setComposing(false);
+            navigate("/reels");
+        } catch (err) {
+            setError(errorText(err));
+        } finally {
+            setPosting(false);
+        }
+    };
+
     const handlePost = async (e) => {
         e.preventDefault();
-        if (posting || (!text.trim() && !image)) return;
+        if (posting || (!text.trim() && !image && !video)) return;
+        if (video) return postReel();
         if (image && image.size > 5 * 1024 * 1024) return setError("Image must be 5 MB or smaller");
         const form = new FormData();
         form.append("text", text);
@@ -195,8 +235,8 @@ const HomePage = () => {
     ];
 
     return (
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 lg:px-6 xl:flex-row">
-            <div className="min-w-0 flex-1 space-y-4">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 lg:px-6 xl:flex-row xl:justify-center">
+            <div className="min-w-0 flex-1 space-y-4 lg:mx-auto lg:w-full lg:max-w-2xl">
                 {/* Header */}
                 <div className="flex flex-wrap items-center gap-3">
                     <h1 className="text-2xl font-semibold tracking-tight">Home</h1>
@@ -257,24 +297,33 @@ const HomePage = () => {
                                 />
                             </div>
                             <div className="mt-3 grid grid-cols-2 gap-2 *:justify-center sm:flex sm:flex-wrap sm:items-center">
-                                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setImage(e.target.files[0] || null)} />
-                                <button type="button" onClick={() => fileRef.current.click()} className={chipButton}>
-                                    <ImagePlus size={15} aria-hidden="true" />
-                                    Photo
+                                <input ref={videoRef} type="file" accept="video/mp4,video/webm" className="hidden" onChange={(e) => chooseReel(e.target.files[0])} />
+                                <button type="button" onClick={() => videoRef.current.click()} className={chipButton}>
+                                    <Clapperboard size={15} aria-hidden="true" />
+                                    Reel
                                 </button>
-                                <select value={game} onChange={(e) => setGame(e.target.value)} aria-label="Game" className={chipButton}>
-                                    <option value="">No game</option>
-                                    {games.map((g) => <option key={g._id} value={g._id}>{g.name}</option>)}
-                                </select>
-                                <button type="button" aria-pressed={Boolean(poll)} onClick={() => setPoll(poll ? null : ["", ""])} className={chipButton}>
-                                    <ListChecks size={15} aria-hidden="true" />
-                                    Poll
-                                </button>
-                                <button type="button" aria-expanded={lfg} onClick={() => { setLfg(!lfg); setLfgPosted(false); }} className={chipButton}>
-                                    <Crosshair size={15} aria-hidden="true" />
-                                    Looking for group
-                                </button>
-                                <button type="submit" disabled={posting || (!text.trim() && !image)} className={`${accentButton} col-span-2 sm:ml-auto`}>
+                                {!video && (
+                                    <>
+                                        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setImage(e.target.files[0] || null)} />
+                                        <button type="button" onClick={() => fileRef.current.click()} className={chipButton}>
+                                            <ImagePlus size={15} aria-hidden="true" />
+                                            Photo
+                                        </button>
+                                        <select value={game} onChange={(e) => setGame(e.target.value)} aria-label="Game" className={chipButton}>
+                                            <option value="">No game</option>
+                                            {games.map((g) => <option key={g._id} value={g._id}>{g.name}</option>)}
+                                        </select>
+                                        <button type="button" aria-pressed={Boolean(poll)} onClick={() => setPoll(poll ? null : ["", ""])} className={chipButton}>
+                                            <ListChecks size={15} aria-hidden="true" />
+                                            Poll
+                                        </button>
+                                        <button type="button" aria-expanded={lfg} onClick={() => { setLfg(!lfg); setLfgPosted(false); }} className={chipButton}>
+                                            <Crosshair size={15} aria-hidden="true" />
+                                            Looking for group
+                                        </button>
+                                    </>
+                                )}
+                                <button type="submit" disabled={posting || (!text.trim() && !image && !video)} className={`${accentButton} col-span-2 sm:ml-auto`}>
                                     {posting ? "Posting…" : "Post"}
                                 </button>
                             </div>
@@ -290,6 +339,11 @@ const HomePage = () => {
                             {image && (
                                 <p className={`mt-2 text-xs ${mutedText}`}>
                                     {image.name} <button type="button" onClick={clearImage} className="underline">Remove</button>
+                                </p>
+                            )}
+                            {video && (
+                                <p className={`mt-2 text-xs ${mutedText}`}>
+                                    {video.name} <button type="button" onClick={clearVideo} className="underline">Remove</button>
                                 </p>
                             )}
                             {error && <p role="alert" className="mt-2 text-sm text-[#F43F5E]">{error}</p>}

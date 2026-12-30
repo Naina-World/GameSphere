@@ -1,20 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import Avatar from "../components/common/Avatar";
 import usePagedList from "../components/common/usePagedList";
-import { accentButton, chipButton, mutedText } from "../components/appStyles";
+import { chipButton, mutedText } from "../components/appStyles";
 import { assetUrl } from "../services/userService";
 import { errorText } from "../services/postService";
-import { listReels, createReel, deleteReel } from "../services/reelService";
+import { listReels, deleteReel } from "../services/reelService";
 
 // Plays only while the reel is on screen
-const ReelVideo = ({ src }) => {
+const ReelVideo = ({ src, onSeen }) => {
     const ref = useRef(null);
+    const seen = useRef(onSeen);
+    useEffect(() => {
+        seen.current = onSeen;
+    });
     useEffect(() => {
         const video = ref.current;
         const observer = new IntersectionObserver(
-            ([entry]) => (entry.isIntersecting ? video.play().catch(() => {}) : video.pause()),
+            ([entry]) => {
+                if (!entry.isIntersecting) return video.pause();
+                video.play().catch(() => {});
+                seen.current?.();
+            },
             { threshold: 0.6 }
         );
         observer.observe(video);
@@ -25,29 +33,7 @@ const ReelVideo = ({ src }) => {
 
 const ReelsPage = () => {
     const { items, status, hasMore, reload, more } = usePagedList(listReels, {});
-    const [caption, setCaption] = useState("");
-    const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
-
-    const upload = async (e) => {
-        const file = e.target.files[0];
-        e.target.value = "";
-        if (!file) return;
-        if (file.size > 20 * 1024 * 1024) return setError("Video must be 20 MB or smaller");
-        const form = new FormData();
-        form.append("caption", caption);
-        form.append("video", file);
-        setBusy(true);
-        setError("");
-        try {
-            await createReel(form);
-            setCaption("");
-            reload();
-        } catch (err) {
-            setError(errorText(err));
-        }
-        setBusy(false);
-    };
 
     const remove = async (id) => {
         try {
@@ -59,21 +45,14 @@ const ReelsPage = () => {
     };
 
     return (
-        <div className="mx-auto w-full max-w-sm space-y-3 p-4">
-            <div className="flex gap-2">
-                <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200} placeholder="Caption (optional)" aria-label="Caption" className="min-w-0 flex-1 rounded-xl border border-[#CBD5F0] bg-transparent px-3 text-sm dark:border-[#2E3550]" />
-                <label className={`${accentButton} cursor-pointer`}>
-                    <Plus size={16} aria-hidden="true" />
-                    {busy ? "Uploading…" : "Add reel"}
-                    <input type="file" accept="video/mp4,video/webm" className="sr-only" disabled={busy} onChange={upload} />
-                </label>
-            </div>
-            {error && <p role="alert" className="text-sm text-[#F43F5E]">{error}</p>}
+        <div className="mx-auto flex h-[calc(100dvh-8.5rem)] w-full max-w-sm flex-col lg:h-screen lg:py-4">
+            {error && <p role="alert" className="px-3 text-sm text-[#F43F5E]">{error}</p>}
+            {status && <p className={`p-3 text-sm ${mutedText}`}>{status}</p>}
 
-            <ul className="h-[70vh] snap-y snap-mandatory space-y-3 overflow-y-auto" aria-label="Reels">
-                {items.map((reel) => (
-                    <li key={reel.id} className="relative h-full snap-start overflow-hidden rounded-2xl bg-black text-white">
-                        <ReelVideo src={assetUrl(reel.video)} />
+            <ul className="min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto" aria-label="Reels">
+                {items.map((reel, i) => (
+                    <li key={reel.id} className="relative h-full snap-start snap-always overflow-hidden bg-black text-white lg:rounded-2xl">
+                        <ReelVideo src={assetUrl(reel.video)} onSeen={hasMore && i === items.length - 1 ? more : undefined} />
                         <div className="absolute inset-x-0 top-0 flex items-start gap-2 bg-gradient-to-b from-black/70 to-transparent p-3">
                             <Link to={`/profile/${reel.author.username}`} className="flex min-w-0 flex-1 items-center gap-2">
                                 <Avatar user={reel.author} />
@@ -86,9 +65,7 @@ const ReelsPage = () => {
                         </div>
                     </li>
                 ))}
-                {hasMore && <li className="snap-start text-center"><button type="button" onClick={more} className={chipButton}>Load more</button></li>}
             </ul>
-            {status && <p className={`text-sm ${mutedText}`}>{status}</p>}
         </div>
     );
 };

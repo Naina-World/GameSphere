@@ -145,7 +145,7 @@ const PostCard = ({ post, onChange, onRemove }) => {
 
             <div onDoubleClick={doubleLike} className="select-none">
                 {post.text && <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{post.text}</p>}
-                {post.image && <img src={assetUrl(post.image)} alt="" loading="lazy" className="mt-3 max-h-[480px] w-full rounded-xl object-cover" />}
+                {post.image && <img src={assetUrl(post.image)} alt="" loading="lazy" className="mt-3 max-h-[480px] w-full rounded-xl object-cover lg:max-h-[min(460px,60vh)] lg:bg-[#F3F6FF] lg:object-contain dark:lg:bg-[#0A0C11]" />}
             </div>
 
             {post.poll && (

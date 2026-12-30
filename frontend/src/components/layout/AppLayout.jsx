@@ -29,7 +29,7 @@ const activeLink = "bg-[#E9EEFC] text-[#025BF8] dark:bg-[#1A1F2C] dark:text-whit
 const idleLink =
     "text-[#5B647C] hover:bg-[#F0F3FC] hover:text-black dark:text-[#9AA3BA] dark:hover:bg-white/5 dark:hover:text-white";
 
-const MOBILE_TABS = ["home", "explore", "squad", "messages", "profile"];
+const MOBILE_TABS = ["home", "explore", "reels", "messages", "profile"];
 
 const AppLayout = () => {
     const { user, logout } = useAuth();
@@ -204,4 +204,4 @@ const AppLayout = () => {
     );
 };
 
-export default AppLayout; 
+export default AppLayout;
