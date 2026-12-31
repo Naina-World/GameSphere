@@ -1,3 +1,5 @@
+import PhotoEditor from "../components/editor/PhotoEditor";
+import ReelEditor from "../components/editor/ReelEditor";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Clapperboard, Crosshair, ImagePlus, ListChecks, Plus, Search, X } from "lucide-react";
@@ -125,6 +127,8 @@ const HomePage = () => {
     const [discover, setDiscover] = useState(false); // right rail on screens below xl
     const [text, setText] = useState("");
     const [image, setImage] = useState(null);
+    const [photoDraft, setPhotoDraft] = useState(null);
+    const [reelDraft, setReelDraft] = useState(null);
     const [game, setGame] = useState("");
     const [games, setGames] = useState([]);
     const [newPost, setNewPost] = useState(null);
@@ -283,6 +287,8 @@ const HomePage = () => {
                                 </button>
                             </div>
                         {/* Composer */}
+                        {photoDraft && <PhotoEditor file={photoDraft} onCancel={() => setPhotoDraft(null)} onDone={(f) => { setImage(f); setPhotoDraft(null); }} />}
+                        {reelDraft && <ReelEditor file={reelDraft} onCancel={() => setReelDraft(null)} onDone={(f) => { chooseReel(f); setReelDraft(null); }} />}
                         <form onSubmit={handlePost} className={`${cardClass} p-4`}>
                             <div className="flex items-center gap-3">
                                 <Avatar user={user} />
@@ -297,14 +303,14 @@ const HomePage = () => {
                                 />
                             </div>
                             <div className="mt-3 grid grid-cols-2 gap-2 *:justify-center sm:flex sm:flex-wrap sm:items-center">
-                                <input ref={videoRef} type="file" accept="video/mp4,video/webm" className="hidden" onChange={(e) => chooseReel(e.target.files[0])} />
+                                <input ref={videoRef} type="file" accept="video/mp4,video/webm" className="hidden" onChange={(e) => { setReelDraft(e.target.files[0] || null); e.target.value = ""; }} />
                                 <button type="button" onClick={() => videoRef.current.click()} className={chipButton}>
                                     <Clapperboard size={15} aria-hidden="true" />
                                     Reel
                                 </button>
                                 {!video && (
                                     <>
-                                        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => setImage(e.target.files[0] || null)} />
+                                        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { setPhotoDraft(e.target.files[0] || null); e.target.value = ""; }} />
                                         <button type="button" onClick={() => fileRef.current.click()} className={chipButton}>
                                             <ImagePlus size={15} aria-hidden="true" />
                                             Photo

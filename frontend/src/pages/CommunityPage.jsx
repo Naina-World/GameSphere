@@ -1,3 +1,4 @@
+import PhotoEditor from "../components/editor/PhotoEditor";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Avatar from "../components/common/Avatar";
@@ -17,6 +18,7 @@ const CommunityView = ({ id }) => {
     const [hasMore, setHasMore] = useState(false);
     const [text, setText] = useState("");
     const [image, setImage] = useState(null);
+    const [photoDraft, setPhotoDraft] = useState(null);
     const [newPost, setNewPost] = useState(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
@@ -91,11 +93,12 @@ const CommunityView = ({ id }) => {
 
             {tab === "Posts" && (
                 <>
+                        {photoDraft && <PhotoEditor file={photoDraft} onCancel={() => setPhotoDraft(null)} onDone={(f) => { setImage(f); setPhotoDraft(null); }} />}
                     {community.role && (
                         <form onSubmit={submit} className={`${cardClass} space-y-3 p-4`}>
                             <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} aria-label="Write a post" placeholder="Post to this community" className={inputClass} />
                             <div className="flex items-center justify-between gap-2">
-                                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Photo" onChange={(e) => setImage(e.target.files[0] || null)} className={`min-w-0 text-xs ${mutedText}`} />
+                                <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Photo" onChange={(e) => { setPhotoDraft(e.target.files[0] || null); e.target.value = ""; }} className={`min-w-0 text-xs ${mutedText}`} />
                                 <button type="submit" disabled={busy || (!text.trim() && !image)} className={accentButton}>Post</button>
                             </div>
                         </form>
